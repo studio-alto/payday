@@ -1,4 +1,6 @@
+import { advanceDueDate } from './dates';
 import { round2 } from './money';
+
 export const METHODS = [
   { key: 'bola_nieve', label: 'Bola de nieve', hint: 'Prioriza el saldo más pequeño primero' },
   { key: 'avalancha', label: 'Avalancha', hint: 'Prioriza la tasa de interés más alta primero' },
@@ -266,4 +268,29 @@ export function applyIncomeEffects(income, goals, cards, debtMethod) {
   });
 
   return { goals: newGoals, cards: newCards, debtAllocations: allocations.map(({ cardId, amount }) => ({ cardId, amount })) };
+}
+
+// A payment made by hand moves the debt's due date forward. It remembers where the date
+// was and where it went, so deleting it can put it back.
+export function addPayment(card, entry) {
+  const dueAfter = advanceDueDate(card.nextPayment, entry.date);
+  return {
+    ...card,
+    balance: round2(Math.max(0, card.balance - entry.amount)),
+    nextPayment: dueAfter,
+    history: [...card.history, { ...entry, dueBefore: card.nextPayment, dueAfter }],
+  };
+}
+
+// The date only moves back if it's still where this payment left it: a later payment or a
+// date changed by hand takes precedence.
+export function removePayment(card, index) {
+  const entry = card.history[index];
+  const movedTheDate = entry.dueAfter && card.nextPayment === entry.dueAfter;
+  return {
+    ...card,
+    balance: round2(card.balance + entry.amount),
+    nextPayment: movedTheDate ? entry.dueBefore : card.nextPayment,
+    history: card.history.filter((_, i) => i !== index),
+  };
 }

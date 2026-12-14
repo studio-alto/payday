@@ -1,6 +1,6 @@
 import { useImperativeHandle, useState } from 'react';
 import { fmt } from '../../lib/format';
-import { formatShortDate, todayISO, advanceDueDate } from '../../lib/dates';
+import { formatShortDate, todayISO } from '../../lib/dates';
 import { uid } from '../../lib/id';
 import { cardStyle, textInputStyle, primaryButtonStyle } from '../../lib/styles';
 import BottomSheet from '../../components/BottomSheet';
@@ -12,7 +12,7 @@ import ProgressRing from '../../components/ProgressRing';
 import { MethodTag } from '../../components/PaymentMethodIcon';
 import PaymentMethodChips from '../../components/PaymentMethodChips';
 import { normalizeMethod } from '../../lib/paymentMethods';
-import { sortDebtsByPriority, debtPriorityRank, simulatePayoffPlan, formatMonthsLabel, monthlyPaidTotals, reverseIncomeEffects, METHODS } from '../../lib/debt';
+import { sortDebtsByPriority, debtPriorityRank, simulatePayoffPlan, formatMonthsLabel, monthlyPaidTotals, reverseIncomeEffects, addPayment, removePayment, METHODS } from '../../lib/debt';
 import { round2 } from '../../lib/money';
 
 const TIPOS = ['Tarjeta de crédito', 'Préstamo', 'Otro'];
@@ -197,12 +197,7 @@ export default function CardsTab({ data, setData, onViewDetail, onEditIncome, ad
           return { ...c, balance: round2(Math.max(0, c.balance + oldAmount - amount)), history };
         }
         const paidOn = payForm.date || today;
-        return {
-          ...c,
-          balance: round2(Math.max(0, c.balance - amount)),
-          nextPayment: advanceDueDate(c.nextPayment, paidOn),
-          history: [...c.history, { date: paidOn, amount, note: payForm.note, metodo: payForm.metodo }],
-        };
+        return addPayment(c, { date: paidOn, amount, note: payForm.note, metodo: payForm.metodo });
       }),
     }));
     setPayModalOpen(false);
@@ -215,9 +210,7 @@ export default function CardsTab({ data, setData, onViewDetail, onEditIncome, ad
     setData((s) => ({
       ...s,
       cards: s.cards.map((c) => {
-        if (c.id !== cardId) return c;
-        const entry = c.history[index];
-        return { ...c, balance: round2(c.balance + entry.amount), history: c.history.filter((_, i) => i !== index) };
+        return c.id === cardId ? removePayment(c, index) : c;
       }),
     }));
     setDeleteHistoryTarget(null);

@@ -92,7 +92,7 @@ export default function Dashboard({ data, setData, onNavigate }) {
   const weekBarsLabel = `Ingresos de los últimos 7 días: ${weekBars.map((wb) => `${wb.letter} ${fmt(wb.amt, user.currency)}`).join(', ')}`;
 
   const goalsWithPct = activeGoals.map((g) => ({ ...g, pct: Math.min(100, Math.round((g.current / g.target) * 100)) }));
-  const nextGoal = goalsWithPct.find((g) => g.pct < 100) || goalsWithPct[0] || { name: 'Sin metas', current: 0, target: 1, pct: 0 };
+  const nextGoal = goalsWithPct.find((g) => g.pct < 100) || goalsWithPct[0] || null;
 
   const sortedIncomes = [...confirmedIncomes].sort((a, b) => b.date.localeCompare(a.date));
   const recentIncomes = sortedIncomes.slice(0, 4);
@@ -428,12 +428,14 @@ export default function Dashboard({ data, setData, onNavigate }) {
           style={{ ...cardStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0, border: 'none', cursor: 'pointer', width: '100%' }}
         >
           <div style={{ ...labelStyle, alignSelf: 'flex-start' }}>META PRINCIPAL</div>
-          <ProgressRing pct={nextGoal.pct || 0} size={120} color={nextGoal.color || 'var(--accent)'} style={{ marginTop: 10 }}>
-            <div style={{ fontWeight: 800, fontSize: 21, color: 'var(--text)' }}>{nextGoal.pct || 0}%</div>
+          <ProgressRing pct={nextGoal?.pct || 0} size={120} color={nextGoal?.color || 'var(--accent)'} style={{ marginTop: 10 }}>
+            <div style={{ fontWeight: 800, fontSize: 21, color: 'var(--text)' }}>{nextGoal?.pct || 0}%</div>
           </ProgressRing>
-          <div style={{ fontSize: 13, color: 'var(--text)', marginTop: 12, fontWeight: 700, textAlign: 'center' }}>{nextGoal.name}</div>
+          <div style={{ fontSize: 13, color: 'var(--text)', marginTop: 12, fontWeight: 700, textAlign: 'center' }}>
+            {nextGoal ? nextGoal.name : 'Crea tu primera meta'}
+          </div>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-            {fmt(nextGoal.current, user.currency)} / {fmt(nextGoal.target, user.currency)}
+            {nextGoal ? `${fmt(nextGoal.current, user.currency)} / ${fmt(nextGoal.target, user.currency)}` : 'Toca para empezar'}
           </div>
         </button>
 

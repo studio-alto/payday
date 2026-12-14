@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { fmt } from '../lib/format';
-import { formatShortDate, monthsSince, todayISO, addMonthsISO, formatMonthYear, advanceDueDate } from '../lib/dates';
+import { formatShortDate, monthsSince, todayISO, addMonthsISO, formatMonthYear } from '../lib/dates';
 import { cardStyle, labelStyle, textInputStyle } from '../lib/styles';
-import { monthlyInterestCost, simulateCardPayoff, formatMonthsLabel, debtPriorityRank, reverseIncomeEffects, METHODS } from '../lib/debt';
+import { monthlyInterestCost, simulateCardPayoff, formatMonthsLabel, debtPriorityRank, reverseIncomeEffects, addPayment, removePayment, METHODS } from '../lib/debt';
 import MoneyInput from '../components/MoneyInput';
 import DateField from '../components/DateField';
 import BottomSheet from '../components/BottomSheet';
@@ -191,12 +191,7 @@ export default function DeudaDetalle({ data, setData, cardId, onNavigate, onEdit
           return { ...c, balance: round2(Math.max(0, c.balance + oldAmount - amount)), history };
         }
         const paidOn = payForm.date || today;
-        return {
-          ...c,
-          balance: round2(Math.max(0, c.balance - amount)),
-          nextPayment: advanceDueDate(c.nextPayment, paidOn),
-          history: [...c.history, { date: paidOn, amount, note: payForm.note, metodo: payForm.metodo }],
-        };
+        return addPayment(c, { date: paidOn, amount, note: payForm.note, metodo: payForm.metodo });
       }),
     }));
     setPayModalOpen(false);
@@ -208,9 +203,7 @@ export default function DeudaDetalle({ data, setData, cardId, onNavigate, onEdit
     setData((s) => ({
       ...s,
       cards: s.cards.map((c) => {
-        if (c.id !== card.id) return c;
-        const entry = c.history[idx];
-        return { ...c, balance: round2(c.balance + entry.amount), history: c.history.filter((_, i) => i !== idx) };
+        return c.id === card.id ? removePayment(c, idx) : c;
       }),
     }));
     setDeleteHistoryIdx(null);

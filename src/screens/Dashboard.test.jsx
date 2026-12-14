@@ -51,6 +51,12 @@ describe('Dashboard', () => {
     amounts.forEach((el) => expect(el).toHaveStyle({ color: 'var(--danger-text)' }));
   });
 
+  it('invites to create a goal, without placeholder amounts, when there is none', () => {
+    renderDashboard(makeData());
+    expect(screen.getByText('Crea tu primera meta')).toBeInTheDocument();
+    expect(screen.queryByText('$0 / $1')).not.toBeInTheDocument();
+  });
+
   it('keeps an unpaid fixed expense in the alerts after its due day', () => {
     renderDashboard(makeData({ expenses: [{ id: 'e1', name: 'Gimnasio', amount: 90000, dueDay: 10, history: [] }] }));
     expect(screen.getByText('PARA ESTAR PENDIENTE')).toBeInTheDocument();

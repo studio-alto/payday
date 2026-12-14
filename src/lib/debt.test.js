@@ -10,7 +10,7 @@ import {
   monthlyPaidTotals,
   reverseIncomeEffects,
   applyIncomeEffects,
-} from './debt';
+  addPayment, removePayment } from './debt';
 
 const smallLow = { id: 'small_low', name: 'Chica, interés bajo', balance: 100, interestRate: 5 };
 const bigHigh = { id: 'big_high', name: 'Grande, interés alto', balance: 500, interestRate: 30 };
@@ -280,5 +280,35 @@ describe('applyIncomeEffects / reverseIncomeEffects round-trip', () => {
     expect(reversed.goals[0].history).toEqual([]);
     expect(reversed.cards[0].balance).toBe(500);
     expect(reversed.cards[0].history).toEqual([]);
+  });
+});
+
+describe('addPayment / removePayment', () => {
+  const card = { id: 'c1', balance: 900000, nextPayment: '2026-12-20', history: [] };
+  const pay = (c, amount) => addPayment(c, { date: '2026-12-14', amount });
+
+  it('moves the due date forward and puts it back when the payment is deleted', () => {
+    const paid = pay(card, 100000.5);
+    expect(paid.balance).toBe(799999.5);
+    expect(paid.nextPayment).toBe('2027-01-20');
+    const undone = removePayment(paid, 0);
+    expect(undone.balance).toBe(900000);
+    expect(undone.nextPayment).toBe('2026-12-20');
+    expect(undone.history).toEqual([]);
+  });
+
+  it('steps back one payment at a time, newest first', () => {
+    const twice = pay(pay(card, 100000), 100000);
+    expect(removePayment(twice, 0).nextPayment).toBe(twice.nextPayment);
+    const once = removePayment(twice, 1);
+    expect(once.nextPayment).toBe('2027-01-20');
+    expect(removePayment(once, 0).nextPayment).toBe('2026-12-20');
+  });
+
+  it('leaves a date changed by hand, and payments saved before this, as they are', () => {
+    const edited = { ...pay(card, 100000), nextPayment: '2027-02-05' };
+    expect(removePayment(edited, 0).nextPayment).toBe('2027-02-05');
+    const old = { ...card, history: [{ date: '2026-11-20', amount: 50000 }] };
+    expect(removePayment(old, 0).nextPayment).toBe('2026-12-20');
   });
 });
