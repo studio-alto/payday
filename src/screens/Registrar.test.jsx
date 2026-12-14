@@ -22,6 +22,18 @@ function renderRegistrar(data, overrides = {}) {
 }
 
 describe('Registrar', () => {
+  const past = [{ id: 'i1', name: 'Turno', amount: 200000, date: '2026-01-10', type: 'normal', estado: 'confirmado', distribution: { ahorro: 0, tarjeta: 0 } }];
+
+  it('starts with an empty amount and offers the average as a button', async () => {
+    const user = userEvent.setup();
+    renderRegistrar(makeData({ user: { incomeMode: 'variable' }, incomes: past }));
+    const input = screen.getByPlaceholderText('0');
+    expect(input).toHaveValue('');
+    await user.click(screen.getByText('Usar tu promedio: $200.000'));
+    expect(input).toHaveValue('200.000');
+    expect(screen.queryByText(/Usar tu promedio/)).not.toBeInTheDocument();
+  });
+
   it('walks through all 4 steps and saves a confirmed income split between ahorro (to a goal) and disponible', async () => {
     const user = userEvent.setup();
     const data = makeData({
@@ -31,7 +43,7 @@ describe('Registrar', () => {
     const { setData, onNavigate } = renderRegistrar(data);
 
     // Step 1: monto
-    await user.type(screen.getByPlaceholderText('¿Cuánto ganaste?'), '100000');
+    await user.type(screen.getByPlaceholderText('0'), '100000');
     await user.click(screen.getByText('Continuar'));
 
     // Step 2: ahorro -> 20%, assigned to the one goal
@@ -72,7 +84,7 @@ describe('Registrar', () => {
     });
     const { setData } = renderRegistrar(data);
 
-    await user.type(screen.getByPlaceholderText('¿Cuánto ganaste?'), '100000');
+    await user.type(screen.getByPlaceholderText('0'), '100000');
     await user.click(screen.getByText('Continuar'));
     await user.click(screen.getByText('Continuar')); // skip ahorro (0%)
     await user.click(screen.getByText('30%')); // 30% a deudas = 30.000
@@ -96,7 +108,7 @@ describe('Registrar', () => {
     });
     const { setData } = renderRegistrar(data);
 
-    await user.type(screen.getByPlaceholderText('¿Cuánto ganaste?'), '100000');
+    await user.type(screen.getByPlaceholderText('0'), '100000');
     await user.click(screen.getByText('Es un ingreso futuro'));
     await user.click(screen.getByText('Continuar'));
     await user.click(screen.getByText('Continuar'));

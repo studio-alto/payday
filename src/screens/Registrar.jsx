@@ -59,10 +59,14 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
   // (see Metas.jsx) stays out of the default pick and the picker below.
   const activeGoals = data.goals.filter((g) => !g.archived);
   const [step, setStep] = useState(1);
+  const reference = referenceIncome(data.incomes, incomeMode, data.sueldosFijos);
+  // A fixed salary is a known amount, so it comes filled in. A variable income's average is
+  // only a guess: offered as a button, never written into the field on its own.
+  const averageSuggestion = !isEditing && incomeMode !== 'fijo' ? Math.round(reference) : 0;
   const [form, setForm] = useState(() =>
     isEditing
       ? formFromIncome(editingIncome)
-      : emptyForm(referenceIncome(data.incomes, incomeMode, data.sueldosFijos), activeGoals, incomeMode, data.user.lastMetodoIngreso),
+      : emptyForm(incomeMode === 'fijo' ? reference : 0, activeGoals, incomeMode, data.user.lastMetodoIngreso),
   );
   const [ahorroPctText, setAhorroPctText] = useState('');
   const [tarjetaPctText, setTarjetaPctText] = useState('');
@@ -284,7 +288,7 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
             <div style={{ flex: 1 }}>
-              <MoneyInput value={form.amount} onChange={setField('amount')} placeholder="¿Cuánto ganaste?" style={textInputStyle(true)} />
+              <MoneyInput value={form.amount} onChange={setField('amount')} placeholder="0" style={textInputStyle(true)} />
             </div>
             <button
               type="button"
@@ -308,6 +312,15 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
               +000
             </button>
           </div>
+          {averageSuggestion > 0 && !form.amount && (
+            <button
+              type="button"
+              onClick={() => setAmountPreset(averageSuggestion)}
+              style={{ alignSelf: 'flex-start', padding: '10px 14px', borderRadius: 20, background: 'var(--input-bg)', color: 'var(--text)', fontWeight: 700, fontSize: 13, border: 'none', cursor: 'pointer' }}
+            >
+              Usar tu promedio: {fmt(averageSuggestion, currency)}
+            </button>
+          )}
           {regAmount > 0 && (
             <div style={{ background: 'var(--input-bg)', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.03em' }}>

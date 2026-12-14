@@ -46,9 +46,39 @@ describe('Dashboard', () => {
     renderDashboard(data);
 
     expect(screen.getByText('DISPONIBLE')).toHaveStyle({ color: 'var(--danger-text)' });
-    const amounts = screen.getAllByText('$-50.000');
+    const amounts = screen.getAllByText('-$50.000');
     expect(amounts.length).toBeGreaterThanOrEqual(2); // the tile, and the Resumen general row
     amounts.forEach((el) => expect(el).toHaveStyle({ color: 'var(--danger-text)' }));
+  });
+
+  it('keeps an unpaid fixed expense in the alerts after its due day', () => {
+    renderDashboard(makeData({ expenses: [{ id: 'e1', name: 'Gimnasio', amount: 90000, dueDay: 10, history: [] }] }));
+    expect(screen.getByText('PARA ESTAR PENDIENTE')).toBeInTheDocument();
+    expect(screen.getByText('Gimnasio', { selector: 'b' }).parentElement).toHaveTextContent('Gimnasio vencido');
+  });
+
+  it('subtracts debt payments made from Deudas from Disponible, without counting income ones twice', () => {
+    const data = makeData({
+      incomes: [
+        { id: 'i1', name: 'Turno', amount: 500000, date: '2026-09-10', type: 'normal', estado: 'confirmado', distribution: { ahorro: 0, tarjeta: 100000, goalId: null } },
+      ],
+      cards: [
+        {
+          id: 'c1',
+          name: 'Tarjeta',
+          balance: 700000,
+          nextPayment: '2026-10-20',
+          history: [
+            { date: '2026-09-10', amount: 100000, incomeId: 'i1' },
+            { date: '2026-09-12', amount: 150000 },
+            { date: '2026-08-12', amount: 999000 },
+          ],
+        },
+      ],
+    });
+    renderDashboard(data);
+    // 500.000 - 100.000 (from the income) - 150.000 (paid by hand this month)
+    expect(screen.getAllByText('$250.000').length).toBeGreaterThanOrEqual(2);
   });
 
   it('shows DISPONIBLE in the normal (good) colors when it is positive', () => {

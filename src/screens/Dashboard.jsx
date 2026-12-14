@@ -1,4 +1,5 @@
 import { fmt } from '../lib/format';
+import { round2 } from '../lib/money';
 import { WEEKDAY_LETTERS, dayTypeLabel, daysUntilPayday, formatShortDate, isSameMonth, last7Days, remainingDaysInMonth, todayISO } from '../lib/dates';
 import { cardStyle, labelStyle } from '../lib/styles';
 import { averageDailyEarnings, getPendingConfirmations, effectiveIncomeMode, nextExpectedIncome } from '../lib/incomeStats';
@@ -39,7 +40,13 @@ export default function Dashboard({ data, setData, onNavigate }) {
   const totalGastos = activeExpenses.reduce((a, e) => a + e.amount, 0);
   const variablesThisMonth = (gastosVariables || []).filter((g) => isSameMonth(g.date));
   const totalVariablesMonth = variablesThisMonth.reduce((a, g) => a + g.amount, 0);
-  const disponible = totalMonth - ahorroMonth - tarjetaMonth - totalGastos - totalVariablesMonth;
+  // Abonos made from Deudas ("Registrar pago"). The ones that came out of an income carry
+  // its incomeId and are already counted in tarjetaMonth.
+  const abonosDirectosMonth = (data.cards || [])
+    .flatMap((c) => c.history || [])
+    .filter((h) => !h.incomeId && isSameMonth(h.date))
+    .reduce((a, h) => a + h.amount, 0);
+  const disponible = round2(totalMonth - ahorroMonth - tarjetaMonth - abonosDirectosMonth - totalGastos - totalVariablesMonth);
   const gastosPct = totalMonth > 0 ? Math.round((totalGastos / totalMonth) * 100) : 0;
   const budgetNecesidades = user.budgetNecesidades ?? 50;
 
@@ -122,9 +129,12 @@ export default function Dashboard({ data, setData, onNavigate }) {
 
   const dueSoonLabel = (daysLeft) => (daysLeft < 0 ? 'vencido' : daysLeft === 0 ? 'vence hoy' : daysLeft === 1 ? 'vence en 1 día' : `vence en ${daysLeft} días`);
 
+  const todayDayOfMonth = new Date().getDate();
   const urgentExpenses = activeExpenses
     .filter((e) => !e.history.some((h) => isSameMonth(h.date)))
-    .map((e) => ({ id: e.id, name: e.name, daysLeft: daysUntilPayday(e.dueDay) }))
+    // daysUntilPayday jumps to next month once the day passes; unpaid means overdue here,
+    // same as in Gastos fijos.
+    .map((e) => ({ id: e.id, name: e.name, daysLeft: todayDayOfMonth > e.dueDay ? e.dueDay - todayDayOfMonth : daysUntilPayday(e.dueDay) }))
     .filter((e) => e.daysLeft <= 3);
 
   const urgentDebts = activeCards
@@ -336,7 +346,7 @@ export default function Dashboard({ data, setData, onNavigate }) {
             {fmt(totalMonth, user.currency)}
           </div>
           <div style={{ fontSize: 12, color: 'var(--text)', marginTop: 6 }}>
-            Esta semana <span style={{ color: 'var(--good-text)', fontWeight: 700 }}>{fmt(weeklyTotal, user.currency)} ↑</span>
+            Últimos 7 días <span style={{ color: 'var(--good-text)', fontWeight: 700, whiteSpace: 'nowrap' }}>{fmt(weeklyTotal, user.currency)} ↑</span>
           </div>
         </div>
         <div role="img" aria-label={weekBarsLabel} style={{ display: 'flex', alignItems: 'flex-end', gap: 5, height: 70 }}>

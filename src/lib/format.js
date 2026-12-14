@@ -11,12 +11,21 @@ import { hasCents } from './money';
 
 export function fmt(amount, currency) {
   const n = amount || 0;
+  const abs = Math.abs(n);
+  const two = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  let symbol = '$';
+  let digits;
   if (currency === 'USD') {
-    return '$' + (n / rates.USD).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    digits = (abs / rates.USD).toLocaleString('en-US', two);
+  } else if (currency === 'EUR') {
+    symbol = '€';
+    digits = (abs / rates.EUR).toLocaleString('en-US', two);
+  } else if (hasCents(abs)) {
+    digits = abs.toLocaleString('es-CO', two);
+  } else {
+    digits = Math.round(abs).toLocaleString('es-CO');
   }
-  if (currency === 'EUR') {
-    return '€' + (n / rates.EUR).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-  if (hasCents(n)) return '$' + n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return '$' + Math.round(n).toLocaleString('es-CO');
+  // The minus goes before the symbol (-$50.000), and never on an amount that rounds to zero.
+  const sign = n < 0 && /[1-9]/.test(digits) ? '-' : '';
+  return sign + symbol + digits;
 }

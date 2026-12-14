@@ -16,6 +16,12 @@ describe('fmt', () => {
     expect(fmt(14583.3333, 'COP')).toBe('$14.583');
   });
 
+  it('puts the minus sign before the symbol', () => {
+    expect(fmt(-683299.5, 'COP')).toBe('-$683.299,50');
+    expect(fmt(-200000, 'COP')).toBe('-$200.000');
+    expect(fmt(-0.001, 'COP')).toBe('$0');
+  });
+
   it('shows cents when the amount has them (typed or saved with 1-2 decimals)', () => {
     expect(fmt(1234.6, 'COP')).toBe('$1.234,60');
     expect(fmt(1850000.5, 'COP')).toBe('$1.850.000,50');
