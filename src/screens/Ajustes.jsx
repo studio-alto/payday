@@ -7,6 +7,7 @@ import { uid } from '../lib/id';
 import { cardStyle, labelStyle, textInputStyle } from '../lib/styles';
 import { hashPin } from '../lib/pin';
 import { shareBackupJson } from '../lib/backup';
+import { exportCalendarReminders } from '../lib/calendarExport';
 import NumberInput from '../components/NumberInput';
 import MoneyInput from '../components/MoneyInput';
 import FixedHeader from '../components/FixedHeader';
@@ -201,6 +202,18 @@ export default function Ajustes({ data, setData, canInstall, isInstalled, onInst
       setExcelStatus('idle');
     } catch {
       setExcelStatus('error');
+    }
+  };
+
+  // 'idle' | 'loading' | { count, method } | 'empty' | 'error'
+  const [calendarStatus, setCalendarStatus] = useState('idle');
+  const addToCalendar = async () => {
+    setCalendarStatus('loading');
+    try {
+      const result = await exportCalendarReminders(data);
+      setCalendarStatus(result.count === 0 ? 'empty' : result);
+    } catch {
+      setCalendarStatus('error');
     }
   };
 
@@ -814,6 +827,29 @@ export default function Ajustes({ data, setData, canInstall, isInstalled, onInst
         </button>
         <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: -4 }}>
           Mándalo a tu correo, a tu nube o donde prefieras guardarlo. Luego se puede restaurar en la app.
+        </div>
+
+        <div style={{ height: 1, background: 'var(--divider)', margin: '4px 0' }} />
+        <button
+          type="button"
+          onClick={addToCalendar}
+          disabled={calendarStatus === 'loading'}
+          style={{ ...actionRowStyle, opacity: calendarStatus === 'loading' ? 0.5 : 1 }}
+        >
+          {calendarStatus === 'loading' ? 'Preparando…' : 'Agregar recordatorios al calendario'}
+        </button>
+        <div style={{ fontSize: 11, color: calendarStatus === 'error' ? 'var(--danger-text)' : 'var(--text-secondary)', marginTop: -4 }}>
+          {calendarStatus === 'error'
+            ? 'No se pudo preparar el archivo. Intenta de nuevo.'
+            : calendarStatus === 'empty'
+              ? 'Todavía no hay pagos, vencimientos ni ingresos por recibir en los próximos 3 meses.'
+              : typeof calendarStatus === 'object'
+                ? `Listo: ${calendarStatus.count} ${calendarStatus.count === 1 ? 'recordatorio' : 'recordatorios'}. ${
+                    calendarStatus.method === 'shared'
+                      ? 'Elige "Calendario" en el menú para agregarlos.'
+                      : 'Abre el archivo descargado (payday-recordatorios.ics) para agregarlos a tu calendario.'
+                  }`
+                : 'Crea un aviso en el calendario de tu celular por cada pago de deuda, gasto fijo e ingreso por recibir de los próximos 3 meses. Vuelve a tocarlo cuando agregues o cambies algo.'}
         </div>
 
         <div style={{ height: 1, background: 'var(--divider)', margin: '4px 0' }} />
