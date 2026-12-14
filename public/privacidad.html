@@ -234,7 +234,7 @@
     <a class="back-link" href="/">‹ Volver a Payday</a>
     <div class="wordmark">Pay<span>day</span></div>
     <h1>Política de Privacidad</h1>
-    <div class="meta">Última actualización: 24 de noviembre de 2026</div>
+    <div class="meta">Última actualización: 14 de diciembre de 2026</div>
   </header>
 
   <div class="callout">
@@ -245,6 +245,7 @@
     <a href="#como-funciona">Cómo funciona</a>
     <a href="#donde-viven-datos">Dónde viven tus datos</a>
     <a href="#respaldo">Respaldar tus datos</a>
+    <a href="#notificaciones">Notificaciones</a>
     <a href="#no-hacemos">Qué no hacemos</a>
     <a href="#derechos">Tus derechos</a>
     <a href="#aviso-legal">Aviso legal</a>
@@ -263,7 +264,7 @@
     <p>Tus ingresos, metas, deudas, gastos y ajustes se guardan en el <strong>almacenamiento local del navegador</strong> (localStorage) de tu propio dispositivo, el mismo lugar donde tu navegador guarda contraseñas guardadas o el carrito de una tienda en línea. Esta información:</p>
     <ul>
       <li><strong>Nunca sale de tu dispositivo</strong> a menos que tú explícitamente elijas exportarla o respaldarla (ver sección 3).</li>
-      <li><strong>Studio Alto no tiene acceso a ella.</strong> No existe un servidor nuestro que la reciba, procese o almacene. No podemos ver tus finanzas aunque quisiéramos.</li>
+      <li><strong>Studio Alto no tiene acceso a ella.</strong> Ningún servidor nuestro recibe, procesa ni almacena esa información (si activas las notificaciones, solo las horas de los avisos: ver sección 4). No podemos ver tus finanzas aunque quisiéramos.</li>
       <li>Se pierde si borras los datos del navegador, desinstalas la app, o cambias de dispositivo. Por eso la app te ofrece herramientas de respaldo (Excel y JSON) bajo tu control.</li>
     </ul>
   </section>
@@ -278,19 +279,30 @@
     </ul>
   </section>
 
+  <section class="card" id="notificaciones">
+    <h2><span class="n">04</span> Notificaciones (opcional)</h2>
+    <p>Las notificaciones están apagadas hasta que tú las actives en Ajustes → General. Para poder avisarte aunque la app esté cerrada, al activarlas se guarda en un servidor de Payday (alojado en Cloudflare) <strong>únicamente</strong>:</p>
+    <ul>
+      <li>La <strong>dirección de notificaciones</strong> que tu navegador genera para este dispositivo (un identificador técnico, sin tu nombre, correo ni teléfono).</li>
+      <li>Las <strong>fechas y horas</strong> en que debe sonar cada aviso.</li>
+    </ul>
+    <p>Los nombres, montos y demás datos financieros <strong>no se envían</strong>: el texto de cada notificación se arma dentro de tu celular. El aviso viaja a través del servicio de notificaciones de tu navegador o sistema (Apple, Google, Mozilla o Microsoft), y como en cualquier conexión a internet, esos proveedores ven datos técnicos como tu dirección IP.</p>
+    <p>Las horas ya cumplidas se van borrando. Si tocas "Desactivar notificaciones", se borra todo lo guardado sobre ese dispositivo.</p>
+  </section>
+
   <section class="card" id="no-hacemos">
-    <h2><span class="n">04</span> Qué no hacemos</h2>
+    <h2><span class="n">05</span> Qué no hacemos</h2>
     <div class="not-box">
-      <p><strong>No</strong> tenemos servidores propios que reciban o almacenen tus datos financieros.</p>
+      <p><strong>No</strong> tenemos servidores que reciban o almacenen tus nombres, montos, deudas ni ingresos.</p>
       <p><strong>No</strong> vendemos, alquilamos ni compartimos tu información con nadie. No la tenemos para empezar.</p>
       <p><strong>No</strong> mostramos publicidad ni usamos rastreadores de analítica dentro de la app.</p>
       <p><strong>No</strong> te pedimos que conectes ninguna cuenta (ni Google ni de otro servicio) y no accedemos a tu correo, contactos, archivos ni calendario.</p>
-      <p>La única consulta que la app hace a internet por su cuenta es pedir la tasa de cambio del día del dólar y el euro (a <code>open.er-api.com</code>), sin enviar ninguno de tus datos.</p>
+      <p>Por su cuenta, la app solo consulta en internet la tasa de cambio del día del dólar y el euro (a <code>open.er-api.com</code>), sin enviar ninguno de tus datos. Si activas las notificaciones, además envía las horas de tus avisos (ver sección 4).</p>
     </div>
   </section>
 
   <section class="card" id="derechos">
-    <h2><span class="n">05</span> Tus derechos y cómo borrar tus datos</h2>
+    <h2><span class="n">06</span> Tus derechos y cómo borrar tus datos</h2>
     <p>Como tus datos financieros viven solo en tu dispositivo, tú tienes control total y directo sobre ellos, sin necesidad de pedírnoslo a nosotros:</p>
     <ul>
       <li><strong>Borrar todo:</strong> Ajustes → General → Restaurar datos → "Eliminar todos mis datos" elimina toda la información de la app en ese dispositivo, de inmediato.</li>
@@ -299,7 +311,7 @@
   </section>
 
   <section class="card" id="aviso-legal">
-    <h2><span class="n">06</span> Aviso legal y límite de responsabilidad</h2>
+    <h2><span class="n">07</span> Aviso legal y límite de responsabilidad</h2>
     <p>Payday es una herramienta para organizar y llevar el control de tu propia información financiera. <strong>No es asesoría financiera, tributaria, contable ni legal</strong>, y no sustituye el consejo de un profesional para decisiones importantes (una inversión, una refinanciación, una declaración de renta, etc.).</p>
     <p>Los totales, proyecciones, simuladores de pago de deudas, sugerencias de presupuesto y tasas de cambio que muestra la app son <strong>cálculos de referencia basados en los datos que tú mismo ingresas</strong>, no garantías. En particular, la tasa de cambio se actualiza una vez al día desde una fuente externa y puede no coincidir exactamente con el precio de mercado en un momento dado; si manejas dólares o euros de forma activa, edítala a mano y verifica los montos importantes por tu cuenta.</p>
     <p>Payday se ofrece "tal como está", sin garantía de que esté libre de errores o funcione sin interrupciones. Como sucede con cualquier app, un error de cálculo o un dato mal ingresado es posible; revisa que los montos y fechas que registras sean correctos, especialmente antes de tomar una decisión financiera con base en ellos.</p>
@@ -307,7 +319,7 @@
   </section>
 
   <section class="card" id="cambios">
-    <h2><span class="n">07</span> Cambios a esta política</h2>
+    <h2><span class="n">08</span> Cambios a esta política</h2>
     <p>Si esta política cambia de forma importante, actualizamos la fecha en la parte superior de esta misma página. Como Payday no recolecta tu correo ni tiene forma de contactarte directamente, te recomendamos revisar esta página ocasionalmente si usas la app con frecuencia.</p>
   </section>
 

@@ -15,9 +15,10 @@ afterEach(() => {
   cleanup();
 });
 
+// Both stubs skip suites that run without a DOM (worker/*.test.js).
 // jsdom doesn't implement matchMedia — App.jsx checks it for PWA install state
 // on every render, so without a stub any test that mounts App crashes immediately.
-if (!window.matchMedia) {
+if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = (query) => ({
     matches: false,
     media: query,
@@ -33,7 +34,7 @@ if (!window.matchMedia) {
 // jsdom doesn't implement ResizeObserver either — components/FixedHeader.jsx (used
 // by nearly every screen, to size the space under the sticky header) uses one to
 // measure itself, so without a stub any screen mounting it crashes on layout effect.
-if (!window.ResizeObserver) {
+if (typeof window !== 'undefined' && !window.ResizeObserver) {
   window.ResizeObserver = class ResizeObserver {
     observe() {}
     unobserve() {}

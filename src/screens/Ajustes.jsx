@@ -8,6 +8,7 @@ import { cardStyle, labelStyle, textInputStyle } from '../lib/styles';
 import { hashPin } from '../lib/pin';
 import { shareBackupJson } from '../lib/backup';
 import { exportCalendarReminders } from '../lib/calendarExport';
+import { pushConfigured, isPushSupported, isPushOn, enablePush, disablePush, sendTestPush } from '../lib/push';
 import NumberInput from '../components/NumberInput';
 import MoneyInput from '../components/MoneyInput';
 import FixedHeader from '../components/FixedHeader';
@@ -217,6 +218,33 @@ export default function Ajustes({ data, setData, canInstall, isInstalled, onInst
     }
   };
 
+  const [pushOn, setPushOn] = useState(isPushOn);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushNote, setPushNote] = useState({ text: '', error: false });
+  const runPush = async (action, fallback) => {
+    setPushBusy(true);
+    setPushNote({ text: '', error: false });
+    try {
+      await action();
+    } catch {
+      setPushNote({ text: fallback, error: true });
+    }
+    setPushOn(isPushOn());
+    setPushBusy(false);
+  };
+  const turnOnPush = () =>
+    runPush(async () => {
+      if ((await enablePush(data)) === 'denied') {
+        setPushNote({ text: 'No diste permiso. Puedes activarlo en los ajustes de notificaciones de tu celular.', error: true });
+      }
+    }, 'No se pudieron activar. Revisa tu internet e intenta de nuevo.');
+  const turnOffPush = () => runPush(disablePush, 'No se pudieron desactivar. Intenta de nuevo.');
+  const testPush = () =>
+    runPush(async () => {
+      await sendTestPush();
+      setPushNote({ text: 'Prueba enviada. Debería llegarte en unos segundos.', error: false });
+    }, 'No se pudo enviar la prueba. Intenta de nuevo.');
+
   // Restoring and wiping data now live in their own screen (Ajustes → General →
   // "Restaurar datos"), reached via onNavigate('restaurar') below — see
   // screens/RestaurarDatos.jsx.
@@ -363,6 +391,40 @@ export default function Ajustes({ data, setData, canInstall, isInstalled, onInst
               />
             </button>
           </div>
+
+          {pushConfigured && (
+            <>
+              <div style={labelStyle}>NOTIFICACIONES</div>
+              <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {!isPushSupported() ? (
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    En iPhone, primero instala Payday en tu pantalla de inicio y ábrela desde ese ícono (iOS 16.4 o más
+                    reciente). Este navegador no permite notificaciones.
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={pushOn ? turnOffPush : turnOnPush}
+                      disabled={pushBusy}
+                      style={{ ...actionRowStyle, ...(pushOn ? {} : { background: 'var(--accent)', color: 'white' }), opacity: pushBusy ? 0.5 : 1 }}
+                    >
+                      {pushOn ? 'Desactivar notificaciones' : 'Activar notificaciones'}
+                    </button>
+                    {pushOn && (
+                      <button type="button" onClick={testPush} disabled={pushBusy} style={{ ...actionRowStyle, opacity: pushBusy ? 0.5 : 1 }}>
+                        Enviar notificación de prueba
+                      </button>
+                    )}
+                    <div style={{ fontSize: 11, color: pushNote.error ? 'var(--danger-text)' : 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      {pushNote.text ||
+                        'Te avisa a las 9:00 el día antes y el día de cada pago o gasto fijo, y el día que esperas un ingreso. Tus nombres y montos no salen de tu celular: solo se guardan las horas de los avisos.'}
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
 
           <div style={labelStyle}>AYUDA</div>
           <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -781,7 +843,7 @@ export default function Ajustes({ data, setData, canInstall, isInstalled, onInst
           <div style={{ fontSize: 16, flexShrink: 0 }}>🔒</div>
           <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.4 }}>
             Tus datos viven en este dispositivo, no en un servidor nuestro. Nadie más puede verlos, ni siquiera
-            nosotros.
+            nosotros. Si activas las notificaciones, solo se guardan fuera las horas de tus avisos.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>

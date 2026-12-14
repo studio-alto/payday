@@ -1,12 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "payday",
+  // worker/index.js only answers /api/* (push reminders) and runs the cron; everything
+  // else is still the static app.
+  "main": "worker/index.js",
   "compatibility_date": "2026-10-23",
+  // @pushforge/builder signs with node:crypto.
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [{ "binding": "PAYDAY_PUSH", "id": "b280b18a7fba4ac2842d8aa3fe704bba" }],
+  // Reminders go out at 9:00. Every 10 minutes = 144 KV list operations a day, which
+  // fits the free plan's 1,000 together with the Holí worker's 720.
+  "triggers": { "crons": ["*/10 * * * *"] }
 }

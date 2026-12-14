@@ -5,6 +5,7 @@ import { fetchLiveExchangeRates } from './lib/exchangeRates';
 import { todayISO } from './lib/dates';
 import { computeMonthlyRecap, monthKey, previousMonth } from './lib/monthlyRecap';
 import { ensureRecurringIncomes } from './lib/recurringIncome';
+import { syncPush } from './lib/push';
 import Splash from './components/Splash';
 import Welcome from './components/Welcome';
 import AppLock from './components/AppLock';
@@ -160,6 +161,14 @@ export default function App() {
     setData((s) => ensureRecurringIncomes(s));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.sueldosFijos]);
+
+  // Keeps the push reminders matching what's in the app (no-op unless they're on).
+  // Waits a moment so a burst of edits becomes a single sync.
+  useEffect(() => {
+    const timer = setTimeout(() => syncPush(data).catch(() => {}), 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.incomes, data.expenses, data.cards, data.user.currency]);
 
   const finishOnboarding = () => {
     setData((s) => ({ ...s, user: { ...s.user, onboarded: true } }));

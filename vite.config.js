@@ -18,6 +18,9 @@ export default defineConfig({
         // install/update download for people who never use that one action; it's
         // fetched from the network the one time it's actually needed.
         globIgnores: ['**/exportExcel-*.js'],
+        // Push reminders (public/push-sw.js) live in their own file next to the
+        // generated service worker.
+        importScripts: ['push-sw.js'],
       },
       manifest: {
         name: 'Payday',
