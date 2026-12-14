@@ -605,7 +605,7 @@ export default function Ajustes({ data, setData, canInstall, isInstalled, onInst
         </div>
         <div style={{ height: 1, background: 'var(--divider)', margin: '4px 0' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.03em' }}>TASAS DE CAMBIO (1 COP →)</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.03em' }}>TASAS DE CAMBIO (EN PESOS)</div>
           <button
             type="button"
             onClick={refreshRates}

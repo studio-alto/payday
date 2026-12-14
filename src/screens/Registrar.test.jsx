@@ -24,6 +24,22 @@ function renderRegistrar(data, overrides = {}) {
 describe('Registrar', () => {
   const past = [{ id: 'i1', name: 'Turno', amount: 200000, date: '2026-01-10', type: 'normal', estado: 'confirmado', distribution: { ahorro: 0, tarjeta: 0 } }];
 
+  it('keeps the chosen percentage button marked', async () => {
+    const user = userEvent.setup();
+    renderRegistrar(makeData({ user: { incomeMode: 'variable' } }));
+    await user.type(screen.getByPlaceholderText('0'), '100000');
+    await user.click(screen.getByText('Continuar'));
+
+    const button = (name) => screen.getByRole('button', { name });
+    expect(button('0%')).toHaveAttribute('aria-pressed', 'false');
+    await user.click(button('20%'));
+    expect(button('20%')).toHaveAttribute('aria-pressed', 'true');
+    expect(button('30%')).toHaveAttribute('aria-pressed', 'false');
+    await user.click(button('30%'));
+    expect(button('30%')).toHaveAttribute('aria-pressed', 'true');
+    expect(button('20%')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('starts with an empty amount and offers the average as a button', async () => {
     const user = userEvent.setup();
     renderRegistrar(makeData({ user: { incomeMode: 'variable' }, incomes: past }));

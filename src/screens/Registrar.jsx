@@ -86,6 +86,8 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
   const regAmount = Number(form.amount) || 0;
   const ahorroMonto = Number(form.ahorroMonto) || 0;
   const tarjetaMonto = Number(form.tarjetaMonto) || 0;
+  // A percentage button stays marked while the amount in its field is still that share.
+  const isPicked = (monto, share) => monto !== '' && Number(monto) === round2(share);
   const overAllocated = ahorroMonto + tarjetaMonto > regAmount;
   // Deudas' percentage presets/input work off what's actually left after ahorro,
   // not the full income — otherwise a "valid-looking" 40% of the total can quietly
@@ -507,14 +509,15 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
                 key={pct}
                 type="button"
                 onClick={() => setAhorroPct(pct)}
+                aria-pressed={isPicked(form.ahorroMonto, regAmount * pct)}
                 style={{
                   padding: '9px 14px',
                   borderRadius: 20,
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  background: 'var(--input-bg)',
-                  color: 'var(--text)',
+                  background: isPicked(form.ahorroMonto, regAmount * pct) ? 'var(--text)' : 'var(--input-bg)',
+                  color: isPicked(form.ahorroMonto, regAmount * pct) ? 'var(--card-bg)' : 'var(--text)',
                   border: 'none',
                 }}
               >
@@ -529,7 +532,7 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
                 inputMode="numeric"
                 value={ahorroPctText}
                 onChange={setAhorroPctManual}
-                placeholder="% personalizado"
+                placeholder="Otro %"
                 style={textInputStyle()}
               />
             </div>
@@ -609,14 +612,15 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
                 key={pct}
                 type="button"
                 onClick={() => setTarjetaPct(pct)}
+                aria-pressed={isPicked(form.tarjetaMonto, disponibleParaDeudas * pct)}
                 style={{
                   padding: '9px 14px',
                   borderRadius: 20,
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  background: 'var(--input-bg)',
-                  color: 'var(--text)',
+                  background: isPicked(form.tarjetaMonto, disponibleParaDeudas * pct) ? 'var(--text)' : 'var(--input-bg)',
+                  color: isPicked(form.tarjetaMonto, disponibleParaDeudas * pct) ? 'var(--card-bg)' : 'var(--text)',
                   border: 'none',
                 }}
               >
@@ -631,7 +635,7 @@ export default function Registrar({ data, setData, onNavigate, editingIncome, on
                 inputMode="numeric"
                 value={tarjetaPctText}
                 onChange={setTarjetaPctManual}
-                placeholder="% personalizado"
+                placeholder="Otro %"
                 style={textInputStyle()}
               />
             </div>
